@@ -111,7 +111,7 @@
                 {% endif %}
             </div>
             <div class="col-md-6 mb-3">
-                <p><strong>Productos:</strong> {{ recursos.inventario }} / {{ limites.limite_productos if limites.limite_productos else 'Ilimitado' }}</p>
+                <p><strong>Inventario:</strong> {{ recursos.inventario }} / {{ limites.limite_productos if limites.limite_productos else 'Ilimitado' }}</p>
                 {% if limites.limite_productos %}
                 <div class="progress mb-2" style="height: 20px;">
                     <div class="progress-bar {% if recursos.inventario >= limites.limite_productos %}bg-danger{% else %}bg-info{% endif %}" 
