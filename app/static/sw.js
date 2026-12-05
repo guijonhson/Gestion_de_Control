@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'agrodev-v3';
+const CACHE_VERSION = 'agrodev-v4';
 const CACHE_NAME = 'agrodev-shell-' + CACHE_VERSION;
 
 // Solo recursos estáticos y la página sin conexión. Nunca HTML autenticado.
@@ -9,6 +9,7 @@ const PRECACHE_URLS = [
     '/static/vendor/bootstrap-icons/bootstrap-icons.css',
     '/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
     '/static/css/responsive.css',
+    '/static/css/sidebar.css',
     '/static/img/logo.jpeg',
     '/static/img/icons/icon-192.png'
 ];
@@ -58,17 +59,29 @@ self.addEventListener('fetch', event => {
 
 async function staticoConActualizacion(request) {
     const cache = await caches.open(CACHE_NAME);
-    // ignoreSearch permite reutilizar el precache aunque la página use ?v=.
-    const guardado = await cache.match(request, { ignoreSearch: true });
+    // Coincidencia exacta: respeta el ?v= de la página, así cada despliegue
+    // pide el CSS/JS nuevo en vez de reutilizar la copia precacheada vieja.
+    const guardado = await cache.match(request);
 
-    const red = fetch(request).then(response => {
-        if (response && response.ok) {
-            cache.put(request, response.clone());
-        }
-        return response;
-    }).catch(() => null);
+    if (guardado) {
+        // Actualiza la copia de esta misma versión en segundo plano.
+        fetch(request).then(response => {
+            if (response && response.ok) {
+                cache.put(request, response.clone());
+            }
+        }).catch(() => null);
+        return guardado;
+    }
 
-    return guardado || red || new Response('Recurso no disponible sin conexión.', {
+    const red = await fetch(request).catch(() => null);
+    if (red && red.ok) {
+        cache.put(request, red.clone());
+        return red;
+    }
+
+    // Sin conexión y sin copia de esta versión: respaldo del precache genérico.
+    const respaldo = await cache.match(request, { ignoreSearch: true });
+    return respaldo || red || new Response('Recurso no disponible sin conexión.', {
         status: 503,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' }
     });

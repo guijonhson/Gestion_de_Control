@@ -1,0 +1,112 @@
+/* AgroDev - Sidebar: navegación vertical limpia sobre fondo oscuro.
+   Hoja adicional cargada después de responsive.css para reforzar el menú
+   lateral sin modificar las reglas existentes. */
+
+/* Contenedores del menú: siempre en columna vertical */
+.sidebar-desktop .sidebar-nav,
+#sidebarOffcanvas .sidebar-nav,
+.sidebar-desktop .sidebar-group,
+#sidebarOffcanvas .sidebar-group {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* Enlaces del sidebar: nunca azules ni subrayados */
+.sidebar-desktop .sidebar-nav a,
+#sidebarOffcanvas .sidebar-nav a {
+    color: #fff !important;
+    text-decoration: none !important;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    background: transparent;
+    border-left: 3px solid transparent;
+}
+
+.sidebar-desktop .sidebar-nav a:visited,
+#sidebarOffcanvas .sidebar-nav a:visited,
+.sidebar-desktop .sidebar-nav a:hover,
+#sidebarOffcanvas .sidebar-nav a:hover,
+.sidebar-desktop .sidebar-nav a:focus-visible,
+#sidebarOffcanvas .sidebar-nav a:focus-visible {
+    color: #fff !important;
+    text-decoration: none !important;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-desktop .sidebar-nav a.active,
+#sidebarOffcanvas .sidebar-nav a.active {
+    color: #fff !important;
+    text-decoration: none !important;
+    background-color: rgba(46, 125, 50, 0.35);
+    border-left-color: #66bb6a;
+    font-weight: 600;
+}
+
+.sidebar-desktop .sidebar-nav a i,
+#sidebarOffcanvas .sidebar-nav a i {
+    color: inherit;
+    flex: 0 0 auto;
+}
+
+/* Botones de dropdown: sin caja blanca de botón por defecto */
+.sidebar-desktop .sidebar-toggle,
+#sidebarOffcanvas .sidebar-toggle {
+    color: #fff !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-left: 3px solid transparent !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    text-align: left;
+}
+
+.sidebar-desktop .sidebar-toggle:hover,
+#sidebarOffcanvas .sidebar-toggle:hover,
+.sidebar-desktop .sidebar-toggle:focus-visible,
+#sidebarOffcanvas .sidebar-toggle:focus-visible {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Submenús: apilados en columna y visibles solo si el dropdown está expandido */
+.sidebar-desktop .sidebar-submenu,
+#sidebarOffcanvas .sidebar-submenu {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+    background-color: rgba(0, 0, 0, 0.18);
+}
+
+.sidebar-desktop .sidebar-nav .collapse:not(.show),
+#sidebarOffcanvas .sidebar-nav .collapse:not(.show) {
+    display: none !important;
+}
+
+.sidebar-desktop .sidebar-nav .collapse.show,
+#sidebarOffcanvas .sidebar-nav .collapse.show {
+    display: flex !important;
+    flex-direction: column;
+    width: 100%;
+}
+
+.sidebar-desktop .sidebar-nav .collapse.show .sidebar-submenu,
+#sidebarOffcanvas .sidebar-nav .collapse.show .sidebar-submenu {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.sidebar-desktop .sidebar-sublink,
+#sidebarOffcanvas .sidebar-sublink {
+    padding-left: 2.5rem;
+    font-size: 0.875rem;
+}
