@@ -22,18 +22,27 @@
                                 <label class="form-label">Cultivo</label>
                                 <select name="id_cultivo" class="form-select">
                                     <option value="">Todos</option>
+                                    {% for cultivo in cultivos %}
+                                    <option value="{{ cultivo.id }}">{{ cultivo.nombre_cultivo }}</option>
+                                    {% endfor %}
                                 </select>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label">Producto</label>
                                 <select name="id_producto" class="form-select">
                                     <option value="">Todos</option>
+                                    {% for producto in productos %}
+                                    <option value="{{ producto.id }}">{{ producto.nombre_producto }}</option>
+                                    {% endfor %}
                                 </select>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label">Parcela</label>
                                 <select name="id_parcela" class="form-select">
                                     <option value="">Todas</option>
+                                    {% for parcela in parcelas %}
+                                    <option value="{{ parcela.id }}">{{ parcela.numero_parcela }} ({{ parcela.finca.nombre_finca }})</option>
+                                    {% endfor %}
                                 </select>
                             </div>
                             <button type="submit" class="btn btn-primary">Buscar</button>

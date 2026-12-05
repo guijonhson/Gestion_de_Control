@@ -62,6 +62,50 @@ def test_aislamiento_entre_productores(app, client, fabrica, login):
     assert db.session.get(Notificacion, notificacion_general.id).leido is False
 
 
+def test_reportes_muestra_solo_datos_del_productor(client, fabrica, login):
+    from app.models import Cultivo, ParcelaAgricola
+
+    usuario1 = fabrica.productor(correo='rep1@example.com')
+    usuario2 = fabrica.productor(correo='rep2@example.com')
+
+    finca1 = fabrica.finca(usuario1.productor, 'Finca Reporte 1')
+    finca2 = fabrica.finca(usuario2.productor, 'Finca Reporte 2')
+    parcela1 = fabrica.parcela(finca1, 'Parcela Reporte 1')
+    parcela2 = fabrica.parcela(finca2, 'Parcela Reporte 2')
+
+    cultivo1 = Cultivo(nombre_cultivo='Cultivo Reporte 1')
+    cultivo2 = Cultivo(nombre_cultivo='Cultivo Reporte 2')
+    producto1 = Producto(nombre_producto='Producto Reporte 1', tipo_producto='herbicida')
+    producto2 = Producto(nombre_producto='Producto Reporte 2', tipo_producto='fungicida')
+    db.session.add_all([cultivo1, cultivo2, producto1, producto2])
+    db.session.flush()
+
+    db.session.add(ParcelaAgricola(id_parcela=parcela1.id, id_cultivo=cultivo1.id))
+    db.session.add(ParcelaAgricola(id_parcela=parcela2.id, id_cultivo=cultivo2.id))
+    db.session.add(Inventario(id_producto=producto1.id, id_finca=finca1.id, cantidad=5))
+    db.session.add(Inventario(id_producto=producto2.id, id_finca=finca2.id, cantidad=5))
+    db.session.commit()
+
+    assert login('rep1@example.com').status_code == 302
+    respuesta = client.get('/reportes/')
+    html = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+    assert 'Cultivo Reporte 1' in html
+    assert 'Producto Reporte 1' in html
+    assert 'Parcela Reporte 1' in html
+    assert 'Cultivo Reporte 2' not in html
+    assert 'Producto Reporte 2' not in html
+    assert 'Parcela Reporte 2' not in html
+
+    # Aunque se manipule el formulario, no se pueden consultar parcelas ajenas.
+    respuesta = client.post(
+        '/reportes/buscar', data={'id_parcela': str(parcela2.id)}
+    )
+    assert respuesta.status_code == 200
+    assert 'No se encontraron registros' in respuesta.get_data(as_text=True)
+
+
 def test_admin_solo_gestiona_notificaciones_generales(client, fabrica, login):
     admin = fabrica.productor(correo='admin@example.com', rol='administrador')
     otro = fabrica.productor(correo='otro@example.com', rol='administrador')
