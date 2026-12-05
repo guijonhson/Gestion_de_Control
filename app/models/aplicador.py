@@ -12,3 +12,4 @@ class Aplicador(db.Model):
     registros = db.relationship('RegistroAgricola', back_populates='aplicador', lazy=True)
     planillas = db.relationship('Planilla', back_populates='aplicador', lazy=True)
     planificaciones = db.relationship('Planificacion', back_populates='aplicador', lazy=True)
+    registros_ganaderos = db.relationship('RegistroGanadero', back_populates='aplicador', lazy=True)

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Detalle Registro Ganadero - AgroDev{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h3 class="h4 h3-md mb-0"><i class="bi bi-clipboard2-pulse"></i> Detalle del Registro Ganadero</h3>
+    <div class="d-flex flex-wrap gap-2 w-100 w-md-auto">
+        <a href="{{ url_for('ganadero.listar') }}" class="btn btn-secondary btn-sm w-100 w-md-auto"><i class="bi bi-arrow-left"></i> Volver</a>
+        <form method="POST" action="{{ url_for('ganadero.eliminar', id=registro.id) }}" class="w-100 w-md-auto">
+            <button type="submit" class="btn btn-danger btn-sm w-100" onclick="return confirm('¿Eliminar este registro ganadero?')"><i class="bi bi-trash"></i> Eliminar</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="text-muted small">Fecha</div>
+                <div class="fw-bold">{{ registro.fecha.strftime('%d/%m/%Y') }}</div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="text-muted small">Finca</div>
+                <div class="fw-bold">{{ registro.finca.nombre_finca if registro.finca else '-' }}</div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="text-muted small">Lote / Potrero</div>
+                <div class="fw-bold">{{ registro.lote }}</div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="text-muted small">Grupo de animales</div>
+                <div class="fw-bold">{{ registro.grupo_animales or '-' }}</div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="text-muted small">Tipo de evento</div>
+                <div><span class="badge bg-info text-dark">{{ eventos.get(registro.tipo_evento, registro.tipo_evento) }}</span></div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="text-muted small">Producto</div>
+                <div class="fw-bold">{{ registro.producto_nombre }}</div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="text-muted small">Cantidad / Dosis</div>
+                <div class="fw-bold">{{ '%g'|format(registro.cantidad or 0) }} {{ registro.unidad_medida }}</div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="text-muted small">Costo</div>
+                <div class="fw-bold">${{ "%.2f"|format(registro.costo or 0) }}</div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="text-muted small">Costo aplicado a</div>
+                <div>
+                    {% if registro.destino_label == 'Inventario' %}
+                    <span class="badge bg-info text-dark">Inventario</span>
+                    {% elif registro.destino_label == 'Gastos' %}
+                    <span class="badge bg-success">Gastos</span>
+                    {% if registro.id_gasto %}
+                    <a href="{{ url_for('gastos.editar', id=registro.id_gasto) }}" class="ms-1 small">Ver gasto</a>
+                    {% endif %}
+                    {% elif registro.destino_label == 'Sin aplicar' %}
+                    <span class="badge bg-warning text-dark">Sin aplicar</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Sin costo</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="text-muted small">Responsable</div>
+                <div class="fw-bold">{{ registro.responsable }}</div>
+            </div>
+            <div class="col-12">
+                <div class="text-muted small">Observaciones</div>
+                <div>{{ registro.observaciones or 'Sin observaciones.' }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

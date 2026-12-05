@@ -20,6 +20,7 @@ from app.models import (
     Produccion,
     Productor,
     RegistroAgricola,
+    RegistroGanadero,
 )
 
 
@@ -75,6 +76,13 @@ def obtener_gasto(id_gasto):
     if not gasto.finca or not _mismo_productor(gasto.finca.id_productor):
         abort(404)
     return gasto
+
+
+def obtener_registro_ganadero(id_registro):
+    registro = RegistroGanadero.query.get_or_404(id_registro)
+    if not registro.finca or not _mismo_productor(registro.finca.id_productor):
+        abort(404)
+    return registro
 
 
 def obtener_planilla(id_planilla):

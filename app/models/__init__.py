@@ -8,6 +8,7 @@ from app.models.cultivo import Cultivo
 from app.models.producto import Producto
 from app.models.aplicador import Aplicador
 from app.models.registro_agricola import RegistroAgricola
+from app.models.registro_ganadero import RegistroGanadero
 from app.models.plan import Plan
 from app.models.suscripcion import Suscripcion
 from app.models.pago import Pago
@@ -22,7 +23,7 @@ __all__ = [
     'Productor', 'Usuario', 'Finca', 'Parcela', 
     'ParcelaAgricola', 'ParcelaGanadera',
     'Cultivo', 'Producto', 'Aplicador', 'RegistroAgricola',
-    'Plan', 'Suscripcion', 'Pago',
+    'RegistroGanadero', 'Plan', 'Suscripcion', 'Pago',
     'Inventario', 'Gasto', 'Produccion', 'Planilla', 'Planificacion',
     'Notificacion'
 ]

@@ -9,3 +9,4 @@ class Producto(db.Model):
     
     inventarios = db.relationship('Inventario', back_populates='producto')
     registros = db.relationship('RegistroAgricola', back_populates='producto')
+    registros_ganaderos = db.relationship('RegistroGanadero', back_populates='producto')

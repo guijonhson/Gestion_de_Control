@@ -123,6 +123,7 @@ def create_app():
         cultivos,
         dashboard,
         fincas,
+        ganadero,
         gastos,
         gestion_usuarios,
         inventario,
@@ -150,6 +151,7 @@ def create_app():
     app.register_blueprint(productos.bp)
     app.register_blueprint(aplicadores.bp)
     app.register_blueprint(registros.bp)
+    app.register_blueprint(ganadero.bp)
     app.register_blueprint(reportes.bp)
     app.register_blueprint(inventario.bp)
     app.register_blueprint(modulos.bp)

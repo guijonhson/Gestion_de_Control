@@ -19,6 +19,7 @@ class Parcela(db.Model):
     producciones = db.relationship('Produccion', back_populates='parcela', lazy=True, cascade='all, delete-orphan')
     planillas = db.relationship('Planilla', back_populates='parcela', lazy=True)
     planificaciones = db.relationship('Planificacion', back_populates='parcela', lazy=True)
+    registros_ganaderos = db.relationship('RegistroGanadero', back_populates='parcela', lazy=True)
     finca = db.relationship('Finca', back_populates='parcelas')
     agricola = db.relationship('ParcelaAgricola', back_populates='parcela', uselist=False, cascade='all, delete-orphan')
     ganadera = db.relationship('ParcelaGanadera', back_populates='parcela', uselist=False, cascade='all, delete-orphan')

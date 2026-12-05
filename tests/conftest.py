@@ -21,6 +21,7 @@ from app.models import (  # noqa: E402
     Produccion,
     Productor,
     RegistroAgricola,
+    RegistroGanadero,
     Suscripcion,
     Usuario,
 )
@@ -149,6 +150,25 @@ class Fabrica:
             tipo_control='Herbicida',
             dosis='1 L/ha',
         )
+        db.session.add(registro)
+        db.session.commit()
+        return registro
+
+    def registro_ganadero(self, finca, aplicador=None, **extra):
+        datos = dict(
+            id_finca=finca.id,
+            id_aplicador=aplicador.id if aplicador else None,
+            fecha=date.today(),
+            tipo_evento='vacunacion',
+            producto_nombre='Vacuna de prueba',
+            cantidad=1,
+            unidad_medida='dosis',
+            costo=0,
+            destino_costo='ninguno',
+            responsable=aplicador.nombre if aplicador else 'Encargado de campo',
+        )
+        datos.update(extra)
+        registro = RegistroGanadero(**datos)
         db.session.add(registro)
         db.session.commit()
         return registro

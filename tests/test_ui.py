@@ -154,14 +154,15 @@ def test_sidebar_agrupado_responsive_y_placeholders(client, fabrica, login):
     assert 'data-bs-toggle="collapse"' in texto
     assert 'sidebar-toggle' in texto
     assert 'sidebar-arrow' in texto
+    assert 'sidebar-soon' not in texto
 
     for ruta in ['/planificacion', '/registro-ganadero', '/planilla']:
         respuesta = client.get(ruta)
         assert respuesta.status_code == 200, ruta
 
-    assert 'Próximamente' in client.get(
-        '/registro-ganadero'
-    ).get_data(as_text=True)
+    ganadero = client.get('/registro-ganadero').get_data(as_text=True)
+    assert 'Registro Ganadero' in ganadero
+    assert 'Próximamente' not in ganadero
     assert 'Planificación' in client.get(
         '/planificacion'
     ).get_data(as_text=True)

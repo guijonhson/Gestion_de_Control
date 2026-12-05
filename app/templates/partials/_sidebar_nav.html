@@ -9,7 +9,7 @@
 {% macro sidebar_nav(prefix) %}
 {% set ep = request.endpoint or '' %}
 {% set en_finca = ep.startswith('fincas.') or ep.startswith('parcelas.') or ep.startswith('cultivos.') or ep.startswith('productos.') or ep.startswith('aplicadores.') %}
-{% set en_operaciones = ep.startswith('registros.') or ep.startswith('planificacion.') or ep == 'modulos.registro_ganadero' %}
+{% set en_operaciones = ep.startswith('registros.') or ep.startswith('planificacion.') or ep.startswith('ganadero.') %}
 {% set en_finanzas = ep.startswith('inventario.') or ep.startswith('gastos.') or ep.startswith('produccion.') or ep.startswith('planilla.') %}
 {% set en_cuenta = ep.startswith('suscripciones.') or ep.startswith('notificaciones.') or ep.startswith('gestion_usuarios.') %}
 <nav class="sidebar-nav" aria-label="Menú principal">
@@ -53,7 +53,7 @@
             <div class="sidebar-submenu">
                 {{ sublink(url_for('registros.listar'), 'bi-journal-text', 'Registro Agrícola', ep.startswith('registros.')) }}
                 {{ sublink(url_for('planificacion.listar'), 'bi-calendar-check', 'Planificación', ep.startswith('planificacion.')) }}
-                {{ sublink(url_for('modulos.registro_ganadero'), 'bi-clipboard2-pulse', 'Registro Ganadero', ep == 'modulos.registro_ganadero', pronto=True) }}
+                {{ sublink(url_for('ganadero.listar'), 'bi-clipboard2-pulse', 'Registro Ganadero', ep.startswith('ganadero.')) }}
             </div>
         </div>
     </div>

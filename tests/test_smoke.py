@@ -35,6 +35,7 @@ def test_paginas_principales_cargan_sin_error(client, fabrica, login):
         '/reportes/resumen',
         '/planificacion',
         '/registro-ganadero',
+        '/registro-ganadero/crear',
         '/planilla',
         '/inventario/',
         '/inventario/crear',

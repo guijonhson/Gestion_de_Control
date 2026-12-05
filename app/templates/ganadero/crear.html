@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}Nuevo Registro Ganadero - AgroDev{% endblock %}
+{% block content %}
+<h3 class="h4 h3-md"><i class="bi bi-clipboard2-pulse"></i> Nuevo Registro Ganadero</h3>
+<div class="card mt-3">
+    <div class="card-body">
+        {% if not fincas %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            Primero debes crear una finca para registrar eventos ganaderos.
+            <a href="{{ url_for('fincas.crear') }}" class="btn btn-sm btn-success ms-2">Crear finca</a>
+        </div>
+        {% endif %}
+        <form method="POST">
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" name="fecha" class="form-control" value="{{ datos.get('fecha', '') }}" required>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Tipo de evento</label>
+                    <select name="tipo_evento" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        {% for key, label in eventos.items() %}
+                        <option value="{{ key }}" {% if datos.get('tipo_evento') == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Finca</label>
+                    <select name="id_finca" id="id-finca" class="form-select" required {% if not fincas %}disabled{% endif %}>
+                        <option value="">Seleccionar...</option>
+                        {% for finca in fincas %}
+                        <option value="{{ finca.id }}" {% if datos.get('id_finca')|string == finca.id|string %}selected{% endif %}>{{ finca.nombre_finca }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Lote / Potrero (opcional)</label>
+                    <select name="id_parcela" id="id-parcela" class="form-select">
+                        <option value="">Sin lote / potrero</option>
+                        {% for parcela in parcelas %}
+                        <option value="{{ parcela.id }}" data-finca="{{ parcela.id_finca }}" {% if datos.get('id_parcela')|string == parcela.id|string %}selected{% endif %}>{{ parcela.numero_parcela }} ({{ parcela.finca.nombre_finca }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Grupo de animales (opcional)</label>
+                    <input type="text" name="grupo_animales" class="form-control" maxlength="100" value="{{ datos.get('grupo_animales', '') }}" placeholder="Ej: Lote de vacas en producción">
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Medicina o Producto utilizado</label>
+                    <select name="id_producto" id="id-producto" class="form-select">
+                        <option value="">Otro / escribir nombre</option>
+                        {% for producto in productos %}
+                        <option value="{{ producto.id }}" {% if datos.get('id_producto')|string == producto.id|string %}selected{% endif %}>{{ producto.nombre_producto }} ({{ producto.tipo_producto }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3" id="campo-producto-nombre">
+                    <label class="form-label">Nombre del producto</label>
+                    <input type="text" name="producto_nombre" id="producto-nombre" class="form-control" maxlength="100" value="{{ datos.get('producto_nombre', '') }}" placeholder="Ej: Vacuna aftosa">
+                    <div class="form-text">Si el producto está en el catálogo, selecciónalo arriba.</div>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Responsable (Personal / Aplicadores)</label>
+                    <select name="id_aplicador" id="id-aplicador" class="form-select">
+                        <option value="">— Escribir nombre —</option>
+                        {% for aplicador in aplicadores %}
+                        <option value="{{ aplicador.id }}" {% if datos.get('id_aplicador')|string == aplicador.id|string %}selected{% endif %}>{{ aplicador.nombre }}{% if aplicador.cargo %} ({{ aplicador.cargo }}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">O escribe quién compró o aplicó</label>
+                    <input type="text" name="responsable" class="form-control" maxlength="100" value="{{ datos.get('responsable', '') }}" placeholder="Nombre de la persona">
+                    <div class="form-text">Si eliges del personal, no hace falta escribir el nombre.</div>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Observaciones (opcional)</label>
+                    <textarea name="observaciones" class="form-control" rows="2" maxlength="500">{{ datos.get('observaciones', '') }}</textarea>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-sm-4 mb-3">
+                    <label class="form-label">Cantidad / Dosis</label>
+                    <input type="number" step="0.01" min="0.01" name="cantidad" id="cantidad" class="form-control" value="{{ datos.get('cantidad', '') }}" required>
+                </div>
+                <div class="col-12 col-sm-4 mb-3">
+                    <label class="form-label">Unidad</label>
+                    <select name="unidad_medida" id="unidad-medida" class="form-select" required>
+                        {% for key, label in unidades.items() %}
+                        <option value="{{ key }}" {% if datos.get('unidad_medida', 'dosis') == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-4 mb-3">
+                    <label class="form-label">Costo ($)</label>
+                    <input type="number" step="0.01" min="0" name="costo" id="costo" class="form-control" value="{{ datos.get('costo', '0') }}">
+                    <div class="form-text">Si es mayor que 0 podrás descontarlo del inventario o enviarlo a Gastos.</div>
+                </div>
+            </div>
+
+            <div class="row d-none" id="bloque-costo">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">¿Cómo registrar el costo?</label>
+                    <select name="destino_costo" id="destino-costo" class="form-select">
+                        {% for key, label in destinos.items() %}
+                        <option value="{{ key }}" {% if datos.get('destino_costo', 'gasto') == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 mb-3 d-flex align-items-end">
+                    <div class="alert alert-info w-100 mb-0 py-2 px-3" id="ayuda-destino">
+                        Selecciona un producto del catálogo para descontar del inventario.
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-md-row gap-2">
+                <button type="submit" class="btn btn-success w-100 w-md-auto" {% if not fincas %}disabled{% endif %}>Guardar Registro</button>
+                <a href="{{ url_for('ganadero.listar') }}" class="btn btn-secondary w-100 w-md-auto">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    var finca = document.getElementById('id-finca');
+    var parcela = document.getElementById('id-parcela');
+    var producto = document.getElementById('id-producto');
+    var productoNombre = document.getElementById('producto-nombre');
+    var campoProductoNombre = document.getElementById('campo-producto-nombre');
+    var unidad = document.getElementById('unidad-medida');
+    var costo = document.getElementById('costo');
+    var bloqueCosto = document.getElementById('bloque-costo');
+    var destino = document.getElementById('destino-costo');
+    var ayuda = document.getElementById('ayuda-destino');
+    var inventario = {{ inventario|tojson }};
+
+    function filtrarParcelas() {
+        if (!finca || !parcela) return;
+        var id = finca.value;
+        Array.prototype.forEach.call(parcela.options, function (op) {
+            if (!op.value) return;
+            var coincide = !id || op.getAttribute('data-finca') === id;
+            op.hidden = !coincide;
+            op.disabled = !coincide;
+        });
+        if (parcela.selectedOptions.length && parcela.selectedOptions[0].disabled) {
+            parcela.value = '';
+        }
+    }
+
+    function claveInventario() {
+        if (!finca || !producto || !finca.value || !producto.value) return null;
+        return finca.value + '-' + producto.value;
+    }
+
+    function actualizarInventario() {
+        if (!ayuda) return;
+        var clave = claveInventario();
+        var inv = clave ? inventario[clave] : null;
+        var opcionInv = destino ? destino.querySelector('option[value="inventario"]') : null;
+
+        if (opcionInv) opcionInv.disabled = !inv;
+        if (inv) {
+            ayuda.className = 'alert alert-info w-100 mb-0 py-2 px-3';
+            ayuda.textContent = 'Inventario disponible: ' + inv.cantidad + ' ' + (inv.unidad || '') + '.';
+            if (unidad && inv.unidad) {
+                var existe = Array.prototype.some.call(unidad.options, function (o) {
+                    return o.value === inv.unidad;
+                });
+                if (existe) unidad.value = inv.unidad;
+            }
+        } else {
+            ayuda.className = 'alert alert-warning w-100 mb-0 py-2 px-3';
+            ayuda.textContent = (producto && producto.value)
+                ? 'Este producto no tiene inventario en la finca; el costo se enviará a Gastos.'
+                : 'Selecciona un producto del catálogo para descontar del inventario.';
+        }
+
+        if (destino && destino.value === 'inventario' && !inv) {
+            destino.value = 'gasto';
+        }
+    }
+
+    function actualizarProducto() {
+        var hayProducto = producto && producto.value !== '';
+        if (campoProductoNombre) campoProductoNombre.classList.toggle('d-none', hayProducto);
+        if (productoNombre) {
+            productoNombre.disabled = hayProducto;
+            productoNombre.required = !hayProducto;
+            if (hayProducto) {
+                var op = producto.options[producto.selectedIndex];
+                productoNombre.value = op ? op.textContent.replace(/\s*\(.*\)\s*$/, '') : '';
+            }
+        }
+        actualizarInventario();
+    }
+
+    function actualizarCosto() {
+        var tieneCosto = costo && parseFloat(costo.value) > 0;
+        if (bloqueCosto) bloqueCosto.classList.toggle('d-none', !tieneCosto);
+        if (tieneCosto) actualizarInventario();
+    }
+
+    if (finca) {
+        finca.addEventListener('change', function () {
+            filtrarParcelas();
+            actualizarInventario();
+        });
+    }
+    if (producto) producto.addEventListener('change', actualizarProducto);
+    if (costo) costo.addEventListener('input', actualizarCosto);
+    if (destino) destino.addEventListener('change', actualizarInventario);
+
+    filtrarParcelas();
+    actualizarProducto();
+    actualizarCosto();
+})();
+</script>
+{% endblock %}
