@@ -23,9 +23,9 @@
                     <tr>
                         <td data-label="Fecha">{{ registro.fecha.strftime('%d/%m/%Y') }}</td>
                         <td data-label="Cultivo">{{ registro.cultivo.nombre_cultivo }}</td>
-                        <td data-label="Producto">{{ registro.producto.nombre_producto }}</td>
-                        <td data-label="Tipo">{{ registro.tipo_control }}</td>
-                        <td data-label="Dosis">{{ registro.dosis }}</td>
+                        <td data-label="Producto">{{ registro.producto.nombre_producto if registro.producto else '-' }}</td>
+                        <td data-label="Tipo">{{ registro.tipo_control|labor }}</td>
+                        <td data-label="Dosis">{{ registro.dosis or '-' }}</td>
                         <td data-label="Parcela">{{ registro.parcela.numero_parcela }}</td>
                         <td data-label="Aplicador">{{ registro.aplicador.nombre }}</td>
                     </tr>

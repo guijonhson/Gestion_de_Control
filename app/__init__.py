@@ -6,6 +6,11 @@ from flask_wtf import CSRFProtect
 from flask_wtf.csrf import CSRFError
 
 from app.config.database import db
+from app.utils.labores import (
+    etiqueta_labor,
+    etiqueta_metodo,
+    es_limpieza,
+)
 from app.utils.planes import nombre_plan_visible
 
 login_manager = LoginManager()
@@ -38,6 +43,9 @@ def create_app():
     login_manager.login_message_category = 'warning'
 
     app.jinja_env.filters['nombre_plan_visible'] = nombre_plan_visible
+    app.jinja_env.filters['labor'] = etiqueta_labor
+    app.jinja_env.filters['metodo'] = etiqueta_metodo
+    app.jinja_env.filters['es_limpieza'] = es_limpieza
 
     @app.context_processor
     def variables_globales():

@@ -1,3 +1,5 @@
+import re
+
 from sqlalchemy import inspect, text
 from sqlalchemy.types import String
 
@@ -8,6 +10,12 @@ COLUMNAS_NUEVAS = [
     ('parcela', 'tipo_uso', "VARCHAR(20) DEFAULT 'agricola' NOT NULL"),
     ('finca', 'rubro', 'VARCHAR(200)'),
     ('usuario', 'fecha_aceptacion_terminos', 'TIMESTAMP'),
+    ('registro_agricola', 'metodo_herramienta', 'VARCHAR(50)'),
+    ('registro_agricola', 'costo_jornales', 'FLOAT'),
+    ('produccion', 'cantidad_trabajadores', 'INTEGER'),
+    ('produccion', 'costo_mano_obra', 'FLOAT'),
+    ('produccion', 'otros_costos', 'FLOAT'),
+    ('gasto', 'id_produccion', 'INTEGER'),
 ]
 
 # Reglas del plan EMPRESARIAL (None = ilimitado)
@@ -62,6 +70,65 @@ def _dosis_pendiente(inspector):
         if col['name'] == 'dosis':
             return not isinstance(col['type'], String)
     return False
+
+
+def _id_producto_nulo_pendiente(inspector=None):
+    """True si registro_agricola.id_producto sigue siendo NOT NULL."""
+    inspector = inspector or inspect(db.engine)
+    for col in inspector.get_columns('registro_agricola'):
+        if col['name'] == 'id_producto':
+            return not col['nullable']
+    return False
+
+
+def _permitir_id_producto_nulo():
+    """Permite guardar labores de limpieza / chapea sin producto."""
+    inspector = inspect(db.engine)
+    if not _id_producto_nulo_pendiente(inspector):
+        return
+
+    if _es_postgres():
+        db.session.execute(text(
+            'ALTER TABLE registro_agricola ALTER COLUMN id_producto DROP NOT NULL'
+        ))
+        db.session.commit()
+        return
+
+    # SQLite no permite ALTER COLUMN: se reconstruye la tabla conservando datos.
+    fila = db.session.execute(text(
+        "SELECT sql FROM sqlite_master "
+        "WHERE type='table' AND name='registro_agricola'"
+    )).fetchone()
+    if not fila or not fila[0]:
+        return
+
+    definicion = fila[0]
+    nueva = re.sub(
+        r'(\bid_producto\b"?\s+INTEGER\s+)NOT NULL',
+        r'\1',
+        definicion,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    if nueva == definicion:
+        return
+
+    nueva = re.sub(
+        r'CREATE TABLE\s+"?registro_agricola"?',
+        'CREATE TABLE registro_agricola_nueva',
+        nueva,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    db.session.execute(text(nueva))
+    db.session.execute(text(
+        'INSERT INTO registro_agricola_nueva SELECT * FROM registro_agricola'
+    ))
+    db.session.execute(text('DROP TABLE registro_agricola'))
+    db.session.execute(text(
+        'ALTER TABLE registro_agricola_nueva RENAME TO registro_agricola'
+    ))
+    db.session.commit()
 
 
 def _plan_pendiente():
@@ -184,6 +251,13 @@ def obtener_pendientes():
     if _revisar('dosis', lambda: _dosis_pendiente(inspect(db.engine))):
         pendientes.append('Tipo de dato de registro_agricola.dosis')
 
+    # Producto opcional para labores de limpieza
+    if _revisar(
+        'producto opcional',
+        lambda: _id_producto_nulo_pendiente(inspect(db.engine)),
+    ):
+        pendientes.append('Columna registro_agricola.id_producto opcional')
+
     # Plan EMPRESARIAL
     if _revisar('plan EMPRESARIAL', lambda: _plan_pendiente()):
         pendientes.append('Límites del plan EMPRESARIAL')
@@ -225,6 +299,12 @@ def aplicar_cambios_estructurales():
             'ALTER COLUMN dosis TYPE VARCHAR(50) USING dosis::text'
         ))
         db.session.commit()
+
+    try:
+        _permitir_id_producto_nulo()
+    except Exception as e:
+        print(f'[migraciones] No se pudo hacer opcional id_producto: {e}')
+        db.session.rollback()
 
     # Catálogo de cultivos de Panamá (solo añade, nunca borra)
     faltantes = _catalogo_pendiente()

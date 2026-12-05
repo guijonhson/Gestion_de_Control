@@ -1,90 +1,109 @@
 {% extends "base.html" %}
-{% block title %}Nueva Aplicación - AgroDev{% endblock %}
+{% block title %}Nuevo Registro - AgroDev{% endblock %}
 {% block content %}
-<h3 class="h4 h3-md"><i class="bi bi-journal-text"></i> Nueva Aplicación</h3>
+<h3 class="h4 h3-md"><i class="bi bi-journal-text"></i> Nuevo Registro</h3>
 <div class="card mt-3">
     <div class="card-body">
         {% set faltantes = [] %}
         {% if not parcelas %}{% set _ = faltantes.append('una parcela') %}{% endif %}
         {% if not cultivos %}{% set _ = faltantes.append('un cultivo') %}{% endif %}
-        {% if not productos %}{% set _ = faltantes.append('un producto') %}{% endif %}
         {% if not aplicadores %}{% set _ = faltantes.append('un aplicador') %}{% endif %}
         {% if faltantes %}
         <div class="alert alert-warning">
             <i class="bi bi-exclamation-triangle"></i>
-            Antes de registrar una aplicación necesitas {{ faltantes|join(', ') }}.
+            Antes de registrar una labor necesitas {{ faltantes|join(', ') }}.
             <div class="d-flex flex-wrap gap-2 mt-2">
                 {% if not parcelas %}<a href="{{ url_for('parcelas.crear') }}" class="btn btn-sm btn-success">Crear parcela</a>{% endif %}
                 {% if not aplicadores %}<a href="{{ url_for('aplicadores.crear') }}" class="btn btn-sm btn-success">Registrar aplicador</a>{% endif %}
             </div>
         </div>
         {% endif %}
+        {% if not productos %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            No hay productos registrados. Puedes guardar labores de <strong>Limpieza / Chapea</strong>;
+            para fertilización o fumigación primero crea un producto.
+        </div>
+        {% endif %}
         <form method="POST">
             <div class="row">
                 <div class="col-12 col-sm-6 mb-3">
                     <label class="form-label">Fecha</label>
-                    <input type="date" name="fecha" class="form-control" required>
+                    <input type="date" name="fecha" class="form-control" value="{{ datos.get('fecha', '') }}" required>
                 </div>
                 <div class="col-12 col-sm-6 mb-3">
                     <label class="form-label">Cultivo</label>
                     <select name="id_cultivo" class="form-select" required {% if not cultivos %}disabled{% endif %}>
                         <option value="">Seleccionar...</option>
                         {% for cultivo in cultivos %}
-                        <option value="{{ cultivo.id }}">{{ cultivo.nombre_cultivo }}</option>
+                        <option value="{{ cultivo.id }}" {% if datos.get('id_cultivo')|string == cultivo.id|string %}selected{% endif %}>{{ cultivo.nombre_cultivo }}</option>
                         {% endfor %}
                     </select>
                 </div>
             </div>
             <div class="row">
                 <div class="col-12 col-sm-6 mb-3">
-                    <label class="form-label">Producto</label>
-                    <select name="id_producto" class="form-select" required {% if not productos %}disabled{% endif %}>
+                    <label class="form-label">Tipo de labor</label>
+                    <select name="tipo_control" id="tipo-control" class="form-select" required>
                         <option value="">Seleccionar...</option>
-                        {% for producto in productos %}
-                        <option value="{{ producto.id }}">{{ producto.nombre_producto }} ({{ producto.tipo_producto }})</option>
+                        {% for valor, etiqueta in [('fertilizacion', 'Fertilización'), ('fumigacion', 'Fumigación / Control'), ('limpieza', 'Limpieza / Chapea'), ('siembra', 'Siembra')] %}
+                        <option value="{{ valor }}" {% if datos.get('tipo_control') in (valor, etiqueta) %}selected{% endif %}>{{ etiqueta }}</option>
                         {% endfor %}
                     </select>
-                </div>
-                <div class="col-12 col-sm-6 mb-3">
-                    <label class="form-label">Tipo de Control</label>
-                    <select name="tipo_control" class="form-select" required>
-                        <option value="">Seleccionar...</option>
-                        <option value="herbicida">Herbicida</option>
-                        <option value="fungicida">Fungicida</option>
-                        <option value="insecticida">Insecticida</option>
-                        <option value="fertilizacion">Fertilización</option>
-                        <option value="control_maleza">Control de Maleza</option>
-                        <option value="otro">Otro</option>
-                    </select>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-12 col-sm-6 mb-3">
-                    <label class="form-label">Dosis</label>
-                    <input type="text" maxlength="50" name="dosis" class="form-control" placeholder="Ej: 2 L/ha, 250 g, 1:200" required>
                 </div>
                 <div class="col-12 col-sm-6 mb-3">
                     <label class="form-label">Parcela</label>
                     <select name="id_parcela" class="form-select" required {% if not parcelas %}disabled{% endif %}>
                         <option value="">Seleccionar...</option>
                         {% for parcela in parcelas %}
-                        <option value="{{ parcela.id }}">{{ parcela.numero_parcela }} ({{ parcela.finca.nombre_finca }})</option>
+                        <option value="{{ parcela.id }}" {% if datos.get('id_parcela')|string == parcela.id|string %}selected{% endif %}>{{ parcela.numero_parcela }} ({{ parcela.finca.nombre_finca }})</option>
                         {% endfor %}
                     </select>
                 </div>
             </div>
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3" id="campo-producto" data-sin-productos="{{ '1' if not productos else '0' }}">
+                    <label class="form-label">Producto</label>
+                    <select name="id_producto" class="form-select" required {% if not productos %}disabled{% endif %}>
+                        <option value="">Seleccionar...</option>
+                        {% for producto in productos %}
+                        <option value="{{ producto.id }}" {% if datos.get('id_producto')|string == producto.id|string %}selected{% endif %}>{{ producto.nombre_producto }} ({{ producto.tipo_producto }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 mb-3" id="campo-dosis">
+                    <label class="form-label">Dosis</label>
+                    <input type="text" maxlength="50" name="dosis" class="form-control" value="{{ datos.get('dosis', '') }}" placeholder="Ej: 2 L/ha, 250 g, 1:200" required>
+                </div>
+            </div>
+            <div class="row d-none" id="campo-metodo">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Método / Herramienta</label>
+                    <select name="metodo_herramienta" id="metodo-herramienta" class="form-select" disabled>
+                        <option value="">Seleccionar...</option>
+                        {% for valor, etiqueta in metodos %}
+                        <option value="{{ valor }}" {% if datos.get('metodo_herramienta') in (valor, etiqueta) %}selected{% endif %}>{{ etiqueta }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Costo o Jornales (opcional)</label>
+                    <input type="number" step="0.01" min="0" name="costo_jornales" id="costo-jornales" class="form-control" value="{{ datos.get('costo_jornales', '') }}" placeholder="Ej: 150.00" disabled>
+                    <div class="form-text">Monto pagado por la limpieza (jornales, combustible, etc.).</div>
+                </div>
+            </div>
             <div class="mb-3">
-                <label class="form-label">Aplicador</label>
+                <label class="form-label">Aplicador / Responsable</label>
                 <select name="id_aplicador" class="form-select" required {% if not aplicadores %}disabled{% endif %}>
                     <option value="">Seleccionar...</option>
                     {% for aplicador in aplicadores %}
-                    <option value="{{ aplicador.id }}">{{ aplicador.nombre }}</option>
+                    <option value="{{ aplicador.id }}" {% if datos.get('id_aplicador')|string == aplicador.id|string %}selected{% endif %}>{{ aplicador.nombre }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div class="mb-3">
                 <label class="form-label">Observaciones</label>
-                <textarea name="observaciones" class="form-control" rows="3" maxlength="500"></textarea>
+                <textarea name="observaciones" class="form-control" rows="3" maxlength="500">{{ datos.get('observaciones', '') }}</textarea>
             </div>
             <div class="d-flex flex-column flex-md-row gap-2">
                 <button type="submit" class="btn btn-success w-100 w-md-auto" {% if faltantes %}disabled{% endif %}>Guardar Registro</button>
@@ -93,4 +112,47 @@
         </form>
     </div>
 </div>
+
+<script>
+(function () {
+    var tipo = document.getElementById('tipo-control');
+    var producto = document.getElementById('campo-producto');
+    var dosis = document.getElementById('campo-dosis');
+    var metodo = document.getElementById('campo-metodo');
+    var selectProducto = producto ? producto.querySelector('select') : null;
+    var inputDosis = dosis ? dosis.querySelector('input') : null;
+    var selectMetodo = document.getElementById('metodo-herramienta');
+    var inputCosto = document.getElementById('costo-jornales');
+    var sinProductos = producto && producto.getAttribute('data-sin-productos') === '1';
+
+    function actualizar() {
+        var esLimpieza = tipo && tipo.value === 'limpieza';
+
+        if (producto) producto.classList.toggle('d-none', esLimpieza);
+        if (dosis) dosis.classList.toggle('d-none', esLimpieza);
+        if (metodo) metodo.classList.toggle('d-none', !esLimpieza);
+
+        if (selectProducto) {
+            selectProducto.disabled = esLimpieza || sinProductos;
+            selectProducto.required = !esLimpieza;
+        }
+        if (inputDosis) {
+            inputDosis.disabled = esLimpieza;
+            inputDosis.required = !esLimpieza;
+        }
+        if (selectMetodo) {
+            selectMetodo.disabled = !esLimpieza;
+            selectMetodo.required = esLimpieza;
+        }
+        if (inputCosto) {
+            inputCosto.disabled = !esLimpieza;
+        }
+    }
+
+    if (tipo) {
+        tipo.addEventListener('change', actualizar);
+        actualizar();
+    }
+})();
+</script>
 {% endblock %}

@@ -26,6 +26,8 @@
                         <th>Unidad</th>
                         <th class="text-end">Precio Venta</th>
                         <th class="text-end">Ingreso</th>
+                        <th class="text-end">Costos</th>
+                        <th class="text-end">Ganancia Neta</th>
                         <th class="text-center">Acciones</th>
                     </tr>
                 </thead>
@@ -33,12 +35,14 @@
                     {% for p in producciones %}
                     <tr>
                         <td data-label="Cultivo" class="fw-bold">{{ p.cultivo.nombre_cultivo if p.cultivo else '-' }}</td>
-                        <td data-label="Parcela">{{ p.parcela.nombre_parcela if p.parcela else '-' }}</td>
+                        <td data-label="Parcela">{{ p.parcela.numero_parcela if p.parcela else '-' }}</td>
                         <td data-label="Fecha">{{ p.fecha_cosecha.strftime('%d/%m/%Y') }}</td>
                         <td data-label="Cantidad" class="text-end">{{ "%.2f"|format(p.cantidad) }}</td>
                         <td data-label="Unidad">{{ p.unidad_medida }}</td>
                         <td data-label="Precio" class="text-end">${{ "%.2f"|format(p.precio_venta) }}</td>
                         <td data-label="Ingreso" class="text-end fw-bold text-success">${{ "%.2f"|format(p.ingreso_total) }}</td>
+                        <td data-label="Costos" class="text-end text-danger">${{ "%.2f"|format(p.total_costos_cosecha) }}</td>
+                        <td data-label="Ganancia Neta" class="text-end fw-bold {% if p.ganancia_neta >= 0 %}text-success{% else %}text-danger{% endif %}">${{ "%.2f"|format(p.ganancia_neta) }}</td>
                         <td data-label="Acciones" class="text-center">
                             <div class="btn-group btn-group-sm" role="group">
                                 <a href="{{ url_for('produccion.editar', id=p.id) }}" class="btn btn-warning" title="Editar"><i class="bi bi-pencil"></i></a>
@@ -52,7 +56,7 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="8" class="text-center">No hay registros de producción.</td>
+                        <td colspan="10" class="text-center">No hay registros de producción.</td>
                     </tr>
                     {% endfor %}
                 </tbody>

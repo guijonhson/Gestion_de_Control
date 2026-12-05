@@ -12,9 +12,15 @@ from app.models import (
     Producto,
     RegistroAgricola,
 )
+from app.utils.labores import (
+    METODOS_LIMPIEZA,
+    normalizar_metodo,
+    normalizar_tipo,
+)
 from app.utils.permisos import obtener_parcela, obtener_registro
 from app.utils.validaciones import (
     ErrorValidacion,
+    a_decimal,
     a_entero,
     a_fecha,
     limpiar_texto,
@@ -22,6 +28,8 @@ from app.utils.validaciones import (
 )
 
 bp = Blueprint('registros', __name__, url_prefix='/registros')
+
+METODOS_VALIDOS = {clave for clave, _etiqueta in METODOS_LIMPIEZA}
 
 
 @bp.route('/')
@@ -56,21 +64,44 @@ def crear():
         try:
             fecha = a_fecha(request.form.get('fecha'), 'La fecha', obligatoria=True)
             id_cultivo = a_entero(request.form.get('id_cultivo'), 'El cultivo', minimo=1)
-            id_producto = a_entero(request.form.get('id_producto'), 'El producto', minimo=1)
             id_parcela = a_entero(request.form.get('id_parcela'), 'La parcela', minimo=1)
             id_aplicador = a_entero(request.form.get('id_aplicador'), 'El aplicador', minimo=1)
-            tipo_control = limpiar_texto(request.form.get('tipo_control'))
-            validar_largo(tipo_control, 50, 'El tipo de control', obligatorio=True)
-            dosis = limpiar_texto(request.form.get('dosis'))
-            validar_largo(dosis, 50, 'La dosis')
+            tipo_control = normalizar_tipo(request.form.get('tipo_control'))
+            validar_largo(tipo_control, 50, 'El tipo de labor', obligatorio=True)
             observaciones = limpiar_texto(request.form.get('observaciones'))
+
+            # Las labores de limpieza / chapea no usan producto ni dosis.
+            es_labor_limpieza = tipo_control == 'limpieza'
+            id_producto = None
+            dosis = None
+            metodo_herramienta = None
+            costo_jornales = None
+            if es_labor_limpieza:
+                metodo_herramienta = normalizar_metodo(
+                    request.form.get('metodo_herramienta')
+                )
+                if metodo_herramienta not in METODOS_VALIDOS:
+                    raise ErrorValidacion(
+                        'Selecciona el método o herramienta para la limpieza.'
+                    )
+                costo_jornales = a_decimal(
+                    request.form.get('costo_jornales'),
+                    'El costo o jornales',
+                    minimo=0,
+                )
+            else:
+                id_producto = a_entero(
+                    request.form.get('id_producto'), 'El producto', minimo=1
+                )
+                dosis = limpiar_texto(request.form.get('dosis'))
+                validar_largo(dosis, 50, 'La dosis')
 
             parcela = obtener_parcela(id_parcela)
             if parcela.id_finca not in fincas_ids:
                 raise ErrorValidacion('La parcela seleccionada no pertenece a tus fincas.')
             if not Cultivo.query.get(id_cultivo):
                 raise ErrorValidacion('El cultivo seleccionado no existe.')
-            if not Producto.query.get(id_producto):
+            if id_producto and not Producto.query.get(id_producto):
                 raise ErrorValidacion('El producto seleccionado no existe.')
             if not Aplicador.query.filter_by(
                 id=id_aplicador, id_productor=current_user.id_productor
@@ -83,6 +114,8 @@ def crear():
                 id_producto=id_producto,
                 tipo_control=tipo_control,
                 dosis=dosis or None,
+                metodo_herramienta=metodo_herramienta,
+                costo_jornales=costo_jornales,
                 id_parcela=id_parcela,
                 id_aplicador=id_aplicador,
                 observaciones=observaciones or None,
@@ -102,6 +135,7 @@ def crear():
         cultivos=cultivos,
         productos=productos,
         aplicadores=aplicadores,
+        metodos=METODOS_LIMPIEZA,
         datos=datos,
     )
 

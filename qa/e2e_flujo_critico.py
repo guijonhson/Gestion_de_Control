@@ -96,12 +96,12 @@ def ejecutar():
         pagina.locator('select[name="id_parcela"]').select_option(index=1)
         pagina.locator('select[name="id_aplicador"]').select_option(index=1)
         pagina.locator('select[name="tipo_control"]').select_option(
-            value='herbicida'
+            value='fumigacion'
         )
         pagina.fill('input[name="dosis"]', '1 L/ha')
         pagina.locator('form:not([action]) button[type="submit"]').click()
         pagina.wait_for_url('**/registros/')
-        expect(pagina.get_by_text('Herbicida')).to_be_visible()
+        expect(pagina.get_by_text('Fumigación / Control')).to_be_visible()
         print('OK registro agrícola')
 
         # 6. Cerrar sesión y entrar de nuevo.

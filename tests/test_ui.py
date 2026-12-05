@@ -77,7 +77,7 @@ def test_estados_vacios_en_formularios(client, fabrica, login):
     casos = {
         '/parcelas/crear': 'Primero debes crear una finca',
         '/gastos/crear': 'Primero debes crear una finca',
-        '/registros/crear': 'Antes de registrar una aplicación',
+        '/registros/crear': 'Antes de registrar una labor',
         '/inventario/crear': 'Para agregar inventario',
         '/produccion/crear': 'Para registrar una cosecha',
     }

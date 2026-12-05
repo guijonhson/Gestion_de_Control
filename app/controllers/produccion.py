@@ -2,8 +2,9 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app.config.database import db
-from app.models import Cultivo, Finca, Parcela, Produccion
+from app.models import Cultivo, Finca, Gasto, Parcela, Produccion
 from app.utils.permisos import obtener_parcela, obtener_produccion
+from app.utils.suscripcion import verificar_limite
 from app.utils.validaciones import (
     ErrorValidacion,
     a_decimal,
@@ -40,6 +41,22 @@ def _leer_datos():
     precio = a_decimal(
         request.form.get('precio_venta'), 'El precio de venta', minimo=0
     ) or 0
+    cantidad_trabajadores = a_entero(
+        request.form.get('cantidad_trabajadores'),
+        'La cantidad de trabajadores',
+        minimo=0,
+        obligatorio=False,
+    ) or 0
+    costo_mano_obra = a_decimal(
+        request.form.get('costo_mano_obra'),
+        'El costo de mano de obra',
+        minimo=0,
+    ) or 0
+    otros_costos = a_decimal(
+        request.form.get('otros_costos'),
+        'Los otros costos de cosecha',
+        minimo=0,
+    ) or 0
     observaciones = validar_largo(
         request.form.get('observaciones'), 500, 'Las observaciones'
     )
@@ -50,8 +67,82 @@ def _leer_datos():
         'cantidad': cantidad,
         'unidad_medida': unidad,
         'precio_venta': precio,
+        'cantidad_trabajadores': cantidad_trabajadores,
+        'costo_mano_obra': costo_mano_obra,
+        'otros_costos': otros_costos,
         'observaciones': observaciones,
     }
+
+
+def _eliminar_gastos_cosecha(produccion):
+    """Quita los gastos generados automáticamente por esta cosecha."""
+    for gasto in list(Gasto.query.filter_by(id_produccion=produccion.id).all()):
+        db.session.delete(gasto)
+
+
+def _sincronizar_gastos_cosecha(produccion):
+    """Crea o actualiza los gastos vinculados a la cosecha.
+
+    Un gasto de mano de obra y otro de costos varios. Si un monto es cero,
+    se elimina el gasto vinculado de ese tipo para no duplicar información.
+    """
+    parcela = produccion.parcela
+    if not parcela or not parcela.finca:
+        return
+
+    finca_id = parcela.finca.id
+    cultivo_nombre = (
+        produccion.cultivo.nombre_cultivo if produccion.cultivo else 'Cosecha'
+    )
+    existentes = {
+        gasto.tipo_gasto: gasto
+        for gasto in Gasto.query.filter_by(id_produccion=produccion.id).all()
+    }
+    detalles = [
+        (
+            'mano_obra',
+            float(produccion.costo_mano_obra or 0),
+            f'Cosecha de {cultivo_nombre}: mano de obra',
+        ),
+        (
+            'otro',
+            float(produccion.otros_costos or 0),
+            f'Cosecha de {cultivo_nombre}: otros costos (sacos/cajas/flete)',
+        ),
+    ]
+
+    for tipo, monto, descripcion in detalles:
+        gasto = existentes.get(tipo)
+        if monto > 0:
+            if gasto:
+                gasto.monto = monto
+                gasto.fecha = produccion.fecha_cosecha
+                gasto.id_finca = finca_id
+                gasto.id_cultivo = produccion.id_cultivo
+                gasto.descripcion = descripcion
+            else:
+                db.session.add(
+                    Gasto(
+                        id_finca=finca_id,
+                        id_cultivo=produccion.id_cultivo,
+                        id_produccion=produccion.id,
+                        tipo_gasto=tipo,
+                        monto=monto,
+                        fecha=produccion.fecha_cosecha,
+                        descripcion=descripcion,
+                        responsable='Automático (cosecha)',
+                    )
+                )
+        elif gasto:
+            db.session.delete(gasto)
+
+
+def _avisar_limite(mensaje):
+    flash(
+        'La cosecha se guardó, pero no se registraron los gastos: '
+        + (mensaje or 'alcanzaste el límite de tu plan.'),
+        'warning',
+    )
 
 
 @bp.route('/')
@@ -80,8 +171,25 @@ def crear():
 
     if request.method == 'POST':
         try:
-            db.session.add(Produccion(**_leer_datos()))
+            datos = _leer_datos()
+            activar = bool(request.form.get('registrar_costos_en_gastos'))
+            total_costos = (
+                float(datos['costo_mano_obra']) + float(datos['otros_costos'])
+            )
+            puede, aviso = True, None
+            if activar and total_costos > 0:
+                puede, aviso = verificar_limite(current_user, 'gasto')
+
+            produccion = Produccion(**datos)
+            db.session.add(produccion)
+            db.session.flush()
+
+            if activar and puede:
+                _sincronizar_gastos_cosecha(produccion)
             db.session.commit()
+
+            if aviso:
+                _avisar_limite(aviso)
             flash('Producción registrada exitosamente.', 'success')
             return redirect(url_for('produccion.listar'))
         except ErrorValidacion as e:
@@ -104,9 +212,30 @@ def editar(id):
 
     if request.method == 'POST':
         try:
-            for campo, valor in _leer_datos().items():
+            datos = _leer_datos()
+            activar = bool(request.form.get('registrar_costos_en_gastos'))
+            existentes = Gasto.query.filter_by(
+                id_produccion=produccion.id
+            ).count()
+            total_costos = (
+                float(datos['costo_mano_obra']) + float(datos['otros_costos'])
+            )
+            puede, aviso = True, None
+            if activar and not existentes and total_costos > 0:
+                puede, aviso = verificar_limite(current_user, 'gasto')
+
+            for campo, valor in datos.items():
                 setattr(produccion, campo, valor)
+            db.session.flush()
+
+            if activar and puede:
+                _sincronizar_gastos_cosecha(produccion)
+            elif not activar:
+                _eliminar_gastos_cosecha(produccion)
             db.session.commit()
+
+            if aviso:
+                _avisar_limite(aviso)
             flash('Producción actualizada exitosamente.', 'success')
             return redirect(url_for('produccion.listar'))
         except ErrorValidacion as e:
@@ -118,6 +247,9 @@ def editar(id):
         produccion=produccion,
         parcelas=parcelas,
         cultivos=cultivos,
+        costos_registrados=Gasto.query.filter_by(
+            id_produccion=produccion.id
+        ).count() > 0,
     )
 
 
@@ -125,6 +257,7 @@ def editar(id):
 @login_required
 def eliminar(id):
     produccion = obtener_produccion(id)
+    _eliminar_gastos_cosecha(produccion)
     db.session.delete(produccion)
     db.session.commit()
     flash('Registro de producción eliminado.', 'success')
@@ -145,6 +278,8 @@ def resumen():
     total_cosechas = len(producciones)
     total_cantidad = sum(float(p.cantidad or 0) for p in producciones)
     total_ingreso = sum(p.ingreso_total for p in producciones)
+    total_costos = sum(p.total_costos_cosecha for p in producciones)
+    total_ganancia = sum(p.ganancia_neta for p in producciones)
 
     resumen_cultivos = {}
     for p in producciones:
@@ -156,15 +291,38 @@ def resumen():
                 'cantidad': 0,
                 'unidad': p.unidad_medida,
                 'ingreso': 0,
+                'costos': 0,
+                'ganancia': 0,
                 'precio_promedio': 0,
             }
         resumen_cultivos[cultivo_nombre]['cosechas'] += 1
         resumen_cultivos[cultivo_nombre]['cantidad'] += float(p.cantidad or 0)
         resumen_cultivos[cultivo_nombre]['ingreso'] += p.ingreso_total
+        resumen_cultivos[cultivo_nombre]['costos'] += p.total_costos_cosecha
+        resumen_cultivos[cultivo_nombre]['ganancia'] += p.ganancia_neta
 
     for item in resumen_cultivos.values():
         if item['cantidad'] > 0:
             item['precio_promedio'] = item['ingreso'] / item['cantidad']
+
+    # Resumen por mes (los meses con datos, más recientes primero).
+    meses = {}
+    for p in producciones:
+        if not p.fecha_cosecha:
+            continue
+        clave = p.fecha_cosecha.strftime('%Y-%m')
+        if clave not in meses:
+            meses[clave] = {
+                'mes': p.fecha_cosecha.strftime('%m/%Y'),
+                'cantidad': 0,
+                'ingreso': 0,
+            }
+        meses[clave]['cantidad'] += float(p.cantidad or 0)
+        meses[clave]['ingreso'] += p.ingreso_total
+    produccion_mensual = sorted(
+        meses.values(), key=lambda item: item['mes'][3:] + item['mes'][:2],
+        reverse=True,
+    )[:6]
 
     ultimas_cosechas = (
         Produccion.query
@@ -180,6 +338,9 @@ def resumen():
         total_cosechas=total_cosechas,
         total_cantidad=total_cantidad,
         total_ingreso=total_ingreso,
+        total_costos=total_costos,
+        total_ganancia=total_ganancia,
         resumen_cultivos=list(resumen_cultivos.values()),
+        produccion_mensual=produccion_mensual,
         ultimas_cosechas=ultimas_cosechas,
     )

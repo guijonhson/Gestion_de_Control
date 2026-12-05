@@ -7,6 +7,8 @@ class Gasto(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     id_finca = db.Column(db.Integer, db.ForeignKey('finca.id'), nullable=False)
     id_cultivo = db.Column(db.Integer, db.ForeignKey('cultivo.id'))
+    # Vínculo con la cosecha que generó el gasto automáticamente (opcional).
+    id_produccion = db.Column(db.Integer, db.ForeignKey('produccion.id'))
     tipo_gasto = db.Column(db.String(50), nullable=False)
     monto = db.Column(db.Float, nullable=False)
     descripcion = db.Column(db.Text)
@@ -15,3 +17,4 @@ class Gasto(db.Model):
     
     cultivo = db.relationship('Cultivo', back_populates='gastos')
     finca = db.relationship('Finca', back_populates='gastos')
+    produccion = db.relationship('Produccion', back_populates='gastos')

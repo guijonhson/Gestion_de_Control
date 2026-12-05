@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <h3 class="h4 h3-md mb-0"><i class="bi bi-journal-text"></i> Registro Agrícola</h3>
-    <a href="{{ url_for('registros.crear') }}" class="btn btn-success btn-sm w-100 w-md-auto"><i class="bi bi-plus"></i> Nueva Aplicación</a>
+    <a href="{{ url_for('registros.crear') }}" class="btn btn-success btn-sm w-100 w-md-auto"><i class="bi bi-plus"></i> Nuevo Registro</a>
 </div>
 <div class="card">
     <div class="card-body p-0">
@@ -14,9 +14,10 @@
                     <tr>
                         <th>Fecha</th>
                         <th>Cultivo</th>
+                        <th>Tipo de labor</th>
                         <th>Producto</th>
-                        <th>Tipo</th>
                         <th>Dosis</th>
+                        <th>Método / Herramienta</th>
                         <th>Parcela</th>
                         <th>Aplicador</th>
                     </tr>
@@ -26,9 +27,15 @@
                     <tr>
                         <td data-label="Fecha">{{ registro.fecha.strftime('%d/%m/%Y') }}</td>
                         <td data-label="Cultivo">{{ registro.cultivo.nombre_cultivo }}</td>
-                        <td data-label="Producto">{{ registro.producto.nombre_producto }}</td>
-                        <td data-label="Tipo"><span class="badge bg-info">{{ registro.tipo_control }}</span></td>
-                        <td data-label="Dosis">{{ registro.dosis }}</td>
+                        <td data-label="Tipo de labor"><span class="badge bg-info">{{ registro.tipo_control|labor }}</span></td>
+                        <td data-label="Producto">{{ registro.producto.nombre_producto if registro.producto else '-' }}</td>
+                        <td data-label="Dosis">{{ registro.dosis or '-' }}</td>
+                        <td data-label="Método / Herramienta">
+                            {% if registro.tipo_control|es_limpieza %}
+                                {{ registro.metodo_herramienta|metodo }}
+                                {% if registro.costo_jornales %}<div class="small text-muted">Costo: ${{ "%.2f"|format(registro.costo_jornales) }}</div>{% endif %}
+                            {% else %}-{% endif %}
+                        </td>
                         <td data-label="Parcela">{{ registro.parcela.numero_parcela }}</td>
                         <td data-label="Aplicador">{{ registro.aplicador.nombre }}</td>
                     </tr>
@@ -37,7 +44,7 @@
             </table>
         </div>
         {% else %}
-        <p class="text-muted p-3">No hay registros agrícolas. ¡Comienza a registrar tus aplicaciones!</p>
+        <p class="text-muted p-3">No hay registros agrícolas. ¡Comienza a registrar tus labores!</p>
         {% endif %}
     </div>
 </div>
