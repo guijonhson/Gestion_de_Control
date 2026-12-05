@@ -129,6 +129,38 @@ def test_navbar_usa_formulario_post_para_salir(client, fabrica, login):
     assert 'name="csrf_token"' in texto
 
 
+def test_sidebar_agrupado_responsive_y_placeholders(client, fabrica, login):
+    fabrica.productor(correo='menu@example.com')
+    login('menu@example.com')
+    texto = client.get('/dashboard/').get_data(as_text=True)
+
+    for etiqueta in [
+        'Mi Finca',
+        'Operaciones',
+        'Finanzas y Personal',
+        'Reportes',
+        'Cuenta',
+        'Personal / Aplicadores',
+        'Registro Agrícola',
+        'Planificación',
+        'Registro Ganadero',
+        'Planilla',
+        'Suscripción',
+        'Notificaciones',
+    ]:
+        assert etiqueta in texto, etiqueta
+
+    assert 'sidebarOffcanvas' in texto
+    assert 'data-bs-toggle="collapse"' in texto
+    assert 'sidebar-toggle' in texto
+    assert 'sidebar-arrow' in texto
+
+    for ruta in ['/planificacion', '/registro-ganadero', '/planilla']:
+        respuesta = client.get(ruta)
+        assert respuesta.status_code == 200, ruta
+        assert 'Próximamente' in respuesta.get_data(as_text=True), ruta
+
+
 def test_paginas_protegidas_redirigen_al_login(client):
     for ruta in ['/dashboard/', '/fincas/', '/inventario/', '/gestion/usuarios/']:
         respuesta = client.get(ruta)

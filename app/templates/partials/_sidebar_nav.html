@@ -1,0 +1,107 @@
+{% macro sublink(href, icono, texto, activo, pronto=False) %}
+<a href="{{ href }}" class="sidebar-sublink{% if activo %} active{% endif %}"{% if activo %} aria-current="page"{% endif %}>
+    <i class="bi {{ icono }}" aria-hidden="true"></i>
+    <span>{{ texto }}</span>
+    {% if pronto %}<span class="badge rounded-pill bg-secondary sidebar-soon">Pronto</span>{% endif %}
+</a>
+{% endmacro %}
+
+{% macro sidebar_nav(prefix) %}
+{% set ep = request.endpoint or '' %}
+{% set en_finca = ep.startswith('fincas.') or ep.startswith('parcelas.') or ep.startswith('cultivos.') or ep.startswith('productos.') or ep.startswith('aplicadores.') %}
+{% set en_operaciones = ep.startswith('registros.') or ep == 'modulos.planificacion' or ep == 'modulos.registro_ganadero' %}
+{% set en_finanzas = ep.startswith('inventario.') or ep.startswith('gastos.') or ep.startswith('produccion.') or ep == 'modulos.planilla' %}
+{% set en_cuenta = ep.startswith('suscripciones.') or ep.startswith('notificaciones.') or ep.startswith('gestion_usuarios.') %}
+<nav class="sidebar-nav" aria-label="Menú principal">
+    <a href="{{ url_for('dashboard.index') }}" class="sidebar-link{% if ep == 'dashboard.index' %} active{% endif %}"{% if ep == 'dashboard.index' %} aria-current="page"{% endif %}>
+        <i class="bi bi-house" aria-hidden="true"></i>
+        <span>Inicio</span>
+    </a>
+
+    <div class="sidebar-group">
+        <button type="button" class="sidebar-toggle{% if en_finca %} active{% endif %}"
+                data-bs-toggle="collapse" data-bs-target="#{{ prefix }}-finca"
+                aria-expanded="{{ 'true' if en_finca else 'false' }}" aria-controls="{{ prefix }}-finca">
+            <span class="sidebar-toggle-text">
+                <i class="bi bi-building" aria-hidden="true"></i>
+                <span>Mi Finca</span>
+            </span>
+            <i class="bi bi-chevron-down sidebar-arrow" aria-hidden="true"></i>
+        </button>
+        <div class="collapse{% if en_finca %} show{% endif %}" id="{{ prefix }}-finca">
+            <div class="sidebar-submenu">
+                {{ sublink(url_for('fincas.listar'), 'bi-building', 'Fincas', ep.startswith('fincas.')) }}
+                {{ sublink(url_for('parcelas.listar'), 'bi-grid', 'Parcelas', ep.startswith('parcelas.')) }}
+                {{ sublink(url_for('cultivos.listar'), 'bi-flower2', 'Cultivos', ep.startswith('cultivos.')) }}
+                {{ sublink(url_for('productos.listar'), 'bi-droplet', 'Productos', ep.startswith('productos.')) }}
+                {{ sublink(url_for('aplicadores.listar'), 'bi-person-badge', 'Personal / Aplicadores', ep.startswith('aplicadores.')) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-group">
+        <button type="button" class="sidebar-toggle{% if en_operaciones %} active{% endif %}"
+                data-bs-toggle="collapse" data-bs-target="#{{ prefix }}-operaciones"
+                aria-expanded="{{ 'true' if en_operaciones else 'false' }}" aria-controls="{{ prefix }}-operaciones">
+            <span class="sidebar-toggle-text">
+                <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                <span>Operaciones</span>
+            </span>
+            <i class="bi bi-chevron-down sidebar-arrow" aria-hidden="true"></i>
+        </button>
+        <div class="collapse{% if en_operaciones %} show{% endif %}" id="{{ prefix }}-operaciones">
+            <div class="sidebar-submenu">
+                {{ sublink(url_for('registros.listar'), 'bi-journal-text', 'Registro Agrícola', ep.startswith('registros.')) }}
+                {{ sublink(url_for('modulos.planificacion'), 'bi-calendar-check', 'Planificación', ep == 'modulos.planificacion', pronto=True) }}
+                {{ sublink(url_for('modulos.registro_ganadero'), 'bi-clipboard2-pulse', 'Registro Ganadero', ep == 'modulos.registro_ganadero', pronto=True) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-group">
+        <button type="button" class="sidebar-toggle{% if en_finanzas %} active{% endif %}"
+                data-bs-toggle="collapse" data-bs-target="#{{ prefix }}-finanzas"
+                aria-expanded="{{ 'true' if en_finanzas else 'false' }}" aria-controls="{{ prefix }}-finanzas">
+            <span class="sidebar-toggle-text">
+                <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                <span>Finanzas y Personal</span>
+            </span>
+            <i class="bi bi-chevron-down sidebar-arrow" aria-hidden="true"></i>
+        </button>
+        <div class="collapse{% if en_finanzas %} show{% endif %}" id="{{ prefix }}-finanzas">
+            <div class="sidebar-submenu">
+                {{ sublink(url_for('inventario.listar'), 'bi-box-seam', 'Inventario', ep.startswith('inventario.')) }}
+                {{ sublink(url_for('gastos.listar'), 'bi-cash-stack', 'Gastos', ep.startswith('gastos.')) }}
+                {{ sublink(url_for('produccion.listar'), 'bi-basket', 'Producción', ep.startswith('produccion.')) }}
+                {{ sublink(url_for('modulos.planilla'), 'bi-file-earmark-spreadsheet', 'Planilla', ep == 'modulos.planilla', pronto=True) }}
+            </div>
+        </div>
+    </div>
+
+    <a href="{{ url_for('reportes.index') }}" class="sidebar-link{% if ep.startswith('reportes.') %} active{% endif %}"{% if ep.startswith('reportes.') %} aria-current="page"{% endif %}>
+        <i class="bi bi-graph-up" aria-hidden="true"></i>
+        <span>Reportes</span>
+    </a>
+
+    <div class="sidebar-group">
+        <button type="button" class="sidebar-toggle{% if en_cuenta %} active{% endif %}"
+                data-bs-toggle="collapse" data-bs-target="#{{ prefix }}-cuenta"
+                aria-expanded="{{ 'true' if en_cuenta else 'false' }}" aria-controls="{{ prefix }}-cuenta">
+            <span class="sidebar-toggle-text">
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                <span>Cuenta</span>
+            </span>
+            <i class="bi bi-chevron-down sidebar-arrow" aria-hidden="true"></i>
+        </button>
+        <div class="collapse{% if en_cuenta %} show{% endif %}" id="{{ prefix }}-cuenta">
+            <div class="sidebar-submenu">
+                {{ sublink(url_for('suscripciones.index'), 'bi-credit-card', 'Suscripción', ep.startswith('suscripciones.')) }}
+                {{ sublink(url_for('notificaciones.listar'), 'bi-bell', 'Notificaciones', ep.startswith('notificaciones.')) }}
+                {% if current_user.rol == 'administrador' %}
+                {{ sublink(url_for('gestion_usuarios.listar'), 'bi-people', 'Usuarios', ep.startswith('gestion_usuarios.')) }}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+{% endmacro %}

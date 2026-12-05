@@ -118,6 +118,7 @@ def create_app():
         gastos,
         gestion_usuarios,
         inventario,
+        modulos,
         parcelas,
         produccion,
         productos,
@@ -141,6 +142,7 @@ def create_app():
     app.register_blueprint(registros.bp)
     app.register_blueprint(reportes.bp)
     app.register_blueprint(inventario.bp)
+    app.register_blueprint(modulos.bp)
     app.register_blueprint(gastos.bp)
     app.register_blueprint(produccion.bp)
     app.register_blueprint(notificaciones_bp)

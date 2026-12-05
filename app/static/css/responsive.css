@@ -342,3 +342,159 @@ img {
 .badge {
     font-size: 0.75rem;
 }
+/* ============================================
+   SIDEBAR: GRUPOS COLAPSABLES
+   ============================================ */
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 0.25rem 0 0.5rem;
+}
+
+.sidebar-link,
+.sidebar-sublink {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    border-left: 3px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-link:hover,
+.sidebar-sublink:hover,
+.sidebar-link:focus-visible,
+.sidebar-sublink:focus-visible {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.sidebar-link.active,
+.sidebar-sublink.active {
+    background-color: rgba(46, 125, 50, 0.35);
+    border-left-color: #66bb6a;
+    font-weight: 600;
+}
+
+.sidebar-link i,
+.sidebar-toggle i,
+.sidebar-sublink i {
+    flex: 0 0 auto;
+    font-size: 1rem;
+}
+
+.sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    color: #fff;
+    background: transparent;
+    border: 0;
+    border-left: 3px solid transparent;
+    font-size: 0.9375rem;
+    text-align: left;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sidebar-toggle:hover,
+.sidebar-toggle:focus-visible {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-toggle.active {
+    border-left-color: #66bb6a;
+}
+
+.sidebar-toggle-text {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+}
+
+.sidebar-arrow {
+    font-size: 0.75rem;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-toggle[aria-expanded="true"] .sidebar-arrow {
+    transform: rotate(180deg);
+}
+
+.sidebar-submenu {
+    background-color: rgba(0, 0, 0, 0.18);
+}
+
+.sidebar-sublink {
+    padding-left: 2.5rem;
+    font-size: 0.875rem;
+}
+
+.sidebar-soon {
+    margin-left: auto;
+    font-size: 0.625rem;
+    font-weight: 500;
+}
+
+.sidebar-logout {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Drawer móvil */
+@media (max-width: 767px) {
+    #sidebarOffcanvas {
+        width: min(85vw, 320px);
+    }
+
+    .navbar-toggler {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* ============================================
+   TÁCTIL Y ZOOM EN MÓVIL
+   ============================================ */
+@media (max-width: 767px) {
+    .btn,
+    .btn-sm {
+        min-height: 44px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 44px;
+        font-size: 16px;
+    }
+
+    .form-check-input {
+        width: 1.25em;
+        height: 1.25em;
+    }
+
+    /* Tablas apiladas: sin scroll horizontal */
+    .table-responsive:has(.table-stack) {
+        overflow-x: visible;
+    }
+
+    .table-stack tbody tr {
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+    }
+
+    .table-stack tbody td {
+        padding: 0.625rem 0.875rem;
+    }
+}

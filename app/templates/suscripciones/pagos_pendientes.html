@@ -21,7 +21,7 @@
 
 {% if pagos %}
 <div class="table-responsive">
-    <table class="table table-hover">
+    <table class="table table-hover mb-0 table-stack">
         <thead class="table-light">
             <tr>
                 <th>Fecha</th>
@@ -36,15 +36,15 @@
         <tbody>
             {% for pago in pagos %}
             <tr>
-                <td>{{ pago.fecha_pago.strftime('%d/%m/%Y') }}</td>
-                <td>{{ pago.productor.nombre if pago.productor else 'N/A' }}</td>
-                <td>${{ pago.monto }}</td>
-                <td>{{ pago.metodo_pago }}</td>
-                <td>{{ pago.referencia or 'N/A' }}</td>
-                <td>
+                <td data-label="Fecha">{{ pago.fecha_pago.strftime('%d/%m/%Y') }}</td>
+                <td data-label="Productor">{{ pago.productor.nombre if pago.productor else 'N/A' }}</td>
+                <td data-label="Monto">${{ pago.monto }}</td>
+                <td data-label="Método">{{ pago.metodo_pago }}</td>
+                <td data-label="Referencia">{{ pago.referencia or 'N/A' }}</td>
+                <td data-label="Estado">
                     <span class="badge bg-warning">{{ pago.estado }}</span>
                 </td>
-                <td>
+                <td data-label="Acciones">
                     <div class="d-flex gap-2">
                         <form action="{{ url_for('suscripciones.aprobar_pago', id=pago.id) }}" method="POST">
                             <button type="submit" class="btn btn-sm btn-success" title="Aprobar">
