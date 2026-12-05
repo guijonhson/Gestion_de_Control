@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Planificación - AgroDev{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h3 class="h4 h3-md mb-0"><i class="bi bi-calendar-check"></i> Planificación</h3>
+    <a href="{{ url_for('planificacion.crear') }}" class="btn btn-success btn-sm w-100 w-md-auto"><i class="bi bi-plus"></i> Nueva Tarea</a>
+</div>
+
+<div class="card">
+    <div class="card-header bg-light py-3">
+        <h5 class="mb-0 h6">Total: {{ planificaciones|length }} tareas programadas</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if planificaciones %}
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 table-stack">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Fecha programada</th>
+                        <th>Finca</th>
+                        <th>Parcela</th>
+                        <th>Actividad</th>
+                        <th>Descripción</th>
+                        <th>Responsable</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in planificaciones %}
+                    <tr>
+                        <td data-label="Fecha programada">{{ t.fecha_programada.strftime('%d/%m/%Y') }}</td>
+                        <td data-label="Finca">{{ t.finca.nombre_finca if t.finca else '-' }}</td>
+                        <td data-label="Parcela">{{ t.parcela.numero_parcela if t.parcela else '-' }}</td>
+                        <td data-label="Actividad">{{ actividades.get(t.tipo_actividad, t.tipo_actividad) }}</td>
+                        <td data-label="Descripción">{{ t.descripcion }}</td>
+                        <td data-label="Responsable">{{ t.aplicador.nombre if t.aplicador else '-' }}</td>
+                        <td data-label="Estado">
+                            {% if t.estado == 'completada' %}
+                            <span class="badge bg-success">Completada</span>
+                            {% elif t.estado == 'cancelada' %}
+                            <span class="badge bg-secondary">Cancelada</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Acciones" class="text-center">
+                            <div class="btn-group btn-group-sm flex-wrap" role="group">
+                                {% if t.estado == 'pendiente' %}
+                                <form method="POST" action="{{ url_for('planificacion.completar', id=t.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-success" title="Completar y pasar a Registro">
+                                        <i class="bi bi-check2-circle"></i>
+                                        <span class="d-none d-xl-inline ms-1">Completar y pasar a Registro</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <a href="{{ url_for('planificacion.editar', id=t.id) }}" class="btn btn-warning" title="Editar"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ url_for('planificacion.eliminar', id=t.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger" title="Eliminar" onclick="return confirm('¿Eliminar esta tarea?')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-calendar-check fs-1 text-muted"></i>
+            <p class="text-muted mt-2">No hay tareas planificadas.</p>
+            <a href="{{ url_for('planificacion.crear') }}" class="btn btn-success btn-sm"><i class="bi bi-plus"></i> Programar primera tarea</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -128,6 +128,8 @@ def create_app():
         inventario,
         modulos,
         parcelas,
+        planificacion,
+        planilla,
         produccion,
         productos,
         productores,
@@ -151,6 +153,8 @@ def create_app():
     app.register_blueprint(reportes.bp)
     app.register_blueprint(inventario.bp)
     app.register_blueprint(modulos.bp)
+    app.register_blueprint(planilla.bp)
+    app.register_blueprint(planificacion.bp)
     app.register_blueprint(gastos.bp)
     app.register_blueprint(produccion.bp)
     app.register_blueprint(notificaciones_bp)

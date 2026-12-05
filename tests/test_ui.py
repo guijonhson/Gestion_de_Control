@@ -158,7 +158,14 @@ def test_sidebar_agrupado_responsive_y_placeholders(client, fabrica, login):
     for ruta in ['/planificacion', '/registro-ganadero', '/planilla']:
         respuesta = client.get(ruta)
         assert respuesta.status_code == 200, ruta
-        assert 'Próximamente' in respuesta.get_data(as_text=True), ruta
+
+    assert 'Próximamente' in client.get(
+        '/registro-ganadero'
+    ).get_data(as_text=True)
+    assert 'Planificación' in client.get(
+        '/planificacion'
+    ).get_data(as_text=True)
+    assert 'Planilla' in client.get('/planilla').get_data(as_text=True)
 
 
 def test_paginas_protegidas_redirigen_al_login(client):

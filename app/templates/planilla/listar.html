@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Planilla - AgroDev{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h3 class="h4 h3-md mb-0"><i class="bi bi-file-earmark-spreadsheet"></i> Planilla</h3>
+    <a href="{{ url_for('planilla.crear') }}" class="btn btn-success btn-sm w-100 w-md-auto"><i class="bi bi-plus"></i> Nuevo Registro</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+        <div class="card h-100">
+            <div class="card-body py-3">
+                <div class="small text-muted">Registros de planilla</div>
+                <div class="fs-4 fw-bold">{{ planillas|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100 border-warning">
+            <div class="card-body py-3">
+                <div class="small text-muted">Pendiente de pago</div>
+                <div class="fs-4 fw-bold text-warning">${{ "%.2f"|format(total_pendiente) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100 border-success">
+            <div class="card-body py-3">
+                <div class="small text-muted">Pagado</div>
+                <div class="fs-4 fw-bold text-success">${{ "%.2f"|format(total_pagado) }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if planillas %}
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 table-stack">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Fecha / Semana</th>
+                        <th>Trabajador</th>
+                        <th>Finca</th>
+                        <th>Parcela</th>
+                        <th>Tipo de pago</th>
+                        <th class="text-end">Cantidad</th>
+                        <th class="text-end">Tarifa</th>
+                        <th class="text-end">Total</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in planillas %}
+                    <tr>
+                        <td data-label="Fecha / Semana">{{ p.periodo }}</td>
+                        <td data-label="Trabajador" class="fw-bold">{{ p.aplicador.nombre if p.aplicador else '-' }}</td>
+                        <td data-label="Finca">{{ p.finca.nombre_finca if p.finca else '-' }}</td>
+                        <td data-label="Parcela">{{ p.parcela.numero_parcela if p.parcela else '-' }}</td>
+                        <td data-label="Tipo de pago">{{ tipos_pago.get(p.tipo_pago, p.tipo_pago) }}</td>
+                        <td data-label="Cantidad" class="text-end">{{ "%.2f"|format(p.cantidad or 0) }}</td>
+                        <td data-label="Tarifa" class="text-end">${{ "%.2f"|format(p.tarifa or 0) }}</td>
+                        <td data-label="Total" class="text-end fw-bold">${{ "%.2f"|format(p.total) }}</td>
+                        <td data-label="Estado">
+                            {% if p.estado == 'pagado' %}
+                            <span class="badge bg-success">Pagado</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Acciones" class="text-center">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{{ url_for('planilla.editar', id=p.id) }}" class="btn btn-warning" title="Editar"><i class="bi bi-pencil"></i></a>
+                                <form method="POST" action="{{ url_for('planilla.eliminar', id=p.id) }}" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger" title="Eliminar" onclick="return confirm('¿Eliminar este registro de planilla?')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-file-earmark-spreadsheet fs-1 text-muted"></i>
+            <p class="text-muted mt-2">No hay registros de planilla.</p>
+            <a href="{{ url_for('planilla.crear') }}" class="btn btn-success btn-sm"><i class="bi bi-plus"></i> Registrar primer pago</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

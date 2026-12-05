@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Editar Planilla - AgroDev{% endblock %}
+{% block content %}
+<h3 class="h4 h3-md"><i class="bi bi-pencil"></i> Editar Registro de Planilla</h3>
+<div class="card mt-3">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Fecha inicial</label>
+                    <input type="date" name="fecha" class="form-control" value="{{ planilla.fecha }}" required>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Fecha final (opcional)</label>
+                    <input type="date" name="fecha_fin" class="form-control" value="{{ planilla.fecha_fin or '' }}">
+                    <div class="form-text">Úsala para registrar una semana o un rango de trabajo.</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Trabajador</label>
+                    <select name="id_aplicador" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        {% for aplicador in aplicadores %}
+                        <option value="{{ aplicador.id }}" {% if planilla.id_aplicador == aplicador.id %}selected{% endif %}>{{ aplicador.nombre }}{% if aplicador.cargo %} ({{ aplicador.cargo }}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Finca</label>
+                    <select name="id_finca" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        {% for finca in fincas %}
+                        <option value="{{ finca.id }}" {% if planilla.id_finca == finca.id %}selected{% endif %}>{{ finca.nombre_finca }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Parcela / Lote (opcional)</label>
+                    <select name="id_parcela" class="form-select">
+                        <option value="">Sin parcela</option>
+                        {% for parcela in parcelas %}
+                        <option value="{{ parcela.id }}" {% if planilla.id_parcela == parcela.id %}selected{% endif %}>{{ parcela.numero_parcela }} ({{ parcela.finca.nombre_finca }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Tipo de pago</label>
+                    <select name="tipo_pago" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        {% for key, label in tipos_pago.items() %}
+                        <option value="{{ key }}" {% if planilla.tipo_pago == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-4 mb-3">
+                    <label class="form-label">Cantidad (días / tareas / horas)</label>
+                    <input type="number" step="0.01" min="0.01" name="cantidad" id="cantidad" class="form-control" value="{{ planilla.cantidad or 0 }}" required>
+                </div>
+                <div class="col-12 col-sm-4 mb-3">
+                    <label class="form-label">Tarifa unitaria ($)</label>
+                    <input type="number" step="0.01" min="0" name="tarifa" id="tarifa" class="form-control" value="{{ planilla.tarifa or 0 }}" required>
+                </div>
+                <div class="col-12 col-sm-4 mb-3">
+                    <label class="form-label">Total ($)</label>
+                    <input type="text" id="total-planilla" class="form-control fw-bold" value="${{ "%.2f"|format(planilla.total) }}" readonly>
+                    <div class="form-text">Se calcula automáticamente.</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select" required>
+                        {% for key, label in estados.items() %}
+                        <option value="{{ key }}" {% if planilla.estado == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text">
+                        Al marcarla como Pagado se crea o actualiza el gasto de Mano de Obra.
+                        Si vuelve a Pendiente, se elimina el gasto generado automáticamente.
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Observaciones</label>
+                <textarea name="observaciones" class="form-control" rows="3" maxlength="500">{{ planilla.observaciones or '' }}</textarea>
+            </div>
+            <div class="d-flex flex-column flex-md-row gap-2">
+                <button type="submit" class="btn btn-primary w-100 w-md-auto">Guardar Cambios</button>
+                <a href="{{ url_for('planilla.listar') }}" class="btn btn-secondary w-100 w-md-auto">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    var cantidad = document.getElementById('cantidad');
+    var tarifa = document.getElementById('tarifa');
+    var total = document.getElementById('total-planilla');
+
+    function num(el) {
+        var v = parseFloat(el && el.value);
+        return isNaN(v) ? 0 : v;
+    }
+    function calcular() {
+        if (total) total.value = '$' + (num(cantidad) * num(tarifa)).toFixed(2);
+    }
+    [cantidad, tarifa].forEach(function (el) {
+        if (el) el.addEventListener('input', calcular);
+    });
+    calcular();
+})();
+</script>
+{% endblock %}

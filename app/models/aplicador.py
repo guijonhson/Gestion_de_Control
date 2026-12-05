@@ -10,3 +10,5 @@ class Aplicador(db.Model):
     telefono = db.Column(db.String(20))
     
     registros = db.relationship('RegistroAgricola', back_populates='aplicador', lazy=True)
+    planillas = db.relationship('Planilla', back_populates='aplicador', lazy=True)
+    planificaciones = db.relationship('Planificacion', back_populates='aplicador', lazy=True)

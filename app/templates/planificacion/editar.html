@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Editar Tarea - AgroDev{% endblock %}
+{% block content %}
+<h3 class="h4 h3-md"><i class="bi bi-pencil"></i> Editar Tarea Planificada</h3>
+<div class="card mt-3">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Fecha programada</label>
+                    <input type="date" name="fecha_programada" class="form-control" value="{{ planificacion.fecha_programada }}" required>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Tipo de actividad</label>
+                    <select name="tipo_actividad" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        {% for key, label in actividades.items() %}
+                        <option value="{{ key }}" {% if planificacion.tipo_actividad == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Finca</label>
+                    <select name="id_finca" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        {% for finca in fincas %}
+                        <option value="{{ finca.id }}" {% if planificacion.id_finca == finca.id %}selected{% endif %}>{{ finca.nombre_finca }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Parcela / Lote (opcional)</label>
+                    <select name="id_parcela" class="form-select">
+                        <option value="">Sin parcela</option>
+                        {% for parcela in parcelas %}
+                        <option value="{{ parcela.id }}" {% if planificacion.id_parcela == parcela.id %}selected{% endif %}>{{ parcela.numero_parcela }} ({{ parcela.finca.nombre_finca }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Descripción de la tarea</label>
+                <textarea name="descripcion" class="form-control" rows="3" maxlength="500" required>{{ planificacion.descripcion }}</textarea>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Responsable asignado</label>
+                    <select name="id_aplicador" class="form-select" required>
+                        <option value="">Seleccionar...</option>
+                        {% for aplicador in aplicadores %}
+                        <option value="{{ aplicador.id }}" {% if planificacion.id_aplicador == aplicador.id %}selected{% endif %}>{{ aplicador.nombre }}{% if aplicador.cargo %} ({{ aplicador.cargo }}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select" required>
+                        {% for key, label in estados.items() %}
+                        <option value="{{ key }}" {% if planificacion.estado == key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex flex-column flex-md-row gap-2">
+                <button type="submit" class="btn btn-primary w-100 w-md-auto">Guardar Cambios</button>
+                <a href="{{ url_for('planificacion.listar') }}" class="btn btn-secondary w-100 w-md-auto">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

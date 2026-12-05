@@ -15,3 +15,5 @@ class Finca(db.Model):
     parcelas = db.relationship('Parcela', back_populates='finca', lazy=True, cascade='all, delete-orphan')
     gastos = db.relationship('Gasto', back_populates='finca', lazy=True, cascade='all, delete-orphan')
     inventarios = db.relationship('Inventario', back_populates='finca', lazy=True, cascade='all, delete-orphan')
+    planillas = db.relationship('Planilla', back_populates='finca', lazy=True, cascade='all, delete-orphan')
+    planificaciones = db.relationship('Planificacion', back_populates='finca', lazy=True, cascade='all, delete-orphan')

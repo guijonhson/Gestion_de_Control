@@ -58,9 +58,8 @@ def crear():
     productos = Producto.query.all()
     aplicadores = Aplicador.query.filter_by(id_productor=current_user.id_productor).all()
 
-    datos = {}
+    datos = request.args if request.method == 'GET' else request.form
     if request.method == 'POST':
-        datos = request.form
         try:
             fecha = a_fecha(request.form.get('fecha'), 'La fecha', obligatoria=True)
             id_cultivo = a_entero(request.form.get('id_cultivo'), 'El cultivo', minimo=1)

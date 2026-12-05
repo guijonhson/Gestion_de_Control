@@ -14,6 +14,8 @@ from app.models.pago import Pago
 from app.models.inventario import Inventario
 from app.models.gastos import Gasto
 from app.models.produccion import Produccion
+from app.models.planilla import Planilla
+from app.models.planificacion import Planificacion
 from app.models.notificacion import Notificacion
 
 __all__ = [
@@ -21,5 +23,6 @@ __all__ = [
     'ParcelaAgricola', 'ParcelaGanadera',
     'Cultivo', 'Producto', 'Aplicador', 'RegistroAgricola',
     'Plan', 'Suscripcion', 'Pago',
-    'Inventario', 'Gasto', 'Produccion', 'Notificacion'
+    'Inventario', 'Gasto', 'Produccion', 'Planilla', 'Planificacion',
+    'Notificacion'
 ]

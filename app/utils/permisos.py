@@ -15,6 +15,8 @@ from app.models import (
     Inventario,
     Notificacion,
     Parcela,
+    Planificacion,
+    Planilla,
     Produccion,
     Productor,
     RegistroAgricola,
@@ -73,6 +75,22 @@ def obtener_gasto(id_gasto):
     if not gasto.finca or not _mismo_productor(gasto.finca.id_productor):
         abort(404)
     return gasto
+
+
+def obtener_planilla(id_planilla):
+    planilla = Planilla.query.get_or_404(id_planilla)
+    if not planilla.finca or not _mismo_productor(planilla.finca.id_productor):
+        abort(404)
+    return planilla
+
+
+def obtener_planificacion(id_planificacion):
+    planificacion = Planificacion.query.get_or_404(id_planificacion)
+    if not planificacion.finca or not _mismo_productor(
+        planificacion.finca.id_productor
+    ):
+        abort(404)
+    return planificacion
 
 
 def obtener_aplicador(id_aplicador):
