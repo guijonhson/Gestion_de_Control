@@ -35,7 +35,7 @@ body {
    BREAKPOINTS
    ============================================ */
 
-/* Móviles pequeños (320px - 479px) */
+/* MÃ³viles pequeÃ±os (320px - 479px) */
 @media (max-width: 479px) {
     body {
         font-size: 0.875rem;
@@ -60,14 +60,14 @@ body {
     }
 }
 
-/* Móviles (480px - 767px) */
+/* MÃ³viles (480px - 767px) */
 @media (max-width: 767px) {
     /* Ocultar sidebar desktop */
     .sidebar-desktop {
         display: none !important;
     }
     
-    /* Navbar más compacto */
+    /* Navbar mÃ¡s compacto */
     .navbar {
         padding: 0.5rem 0.75rem;
     }
@@ -450,7 +450,7 @@ img {
     align-items: center;
 }
 
-/* Drawer m�vil */
+/* Drawer móvil */
 @media (max-width: 767px) {
     #sidebarOffcanvas {
         width: min(85vw, 320px);
@@ -466,7 +466,7 @@ img {
 }
 
 /* ============================================
-   T�CTIL Y ZOOM EN M�VIL
+   TÁCTIL Y ZOOM EN MÓVIL
    ============================================ */
 @media (max-width: 767px) {
     .btn,
@@ -497,4 +497,119 @@ img {
     .table-stack tbody td {
         padding: 0.625rem 0.875rem;
     }
+}
+
+/* ============================================
+   SIDEBAR: navegación vertical limpia
+   No links azules/subrayados; submenús apilados
+   ============================================ */
+
+/* Contenedor del menú: siempre columna vertical */
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-left: 0;
+    margin-bottom: 0;
+    list-style: none;
+}
+
+.sidebar-nav .sidebar-submenu {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    list-style: none;
+}
+
+/* Enlaces del sidebar: nunca azules ni subrayados */
+.sidebar-nav a,
+.sidebar-link,
+.sidebar-sublink,
+.sidebar-nav .sidebar-link,
+.sidebar-nav .sidebar-sublink {
+    color: #fff !important;
+    text-decoration: none !important;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    background: transparent;
+    border-left: 3px solid transparent;
+    font-weight: 400;
+}
+
+.sidebar-nav a:visited,
+.sidebar-link:visited,
+.sidebar-sublink:visited {
+    color: #fff !important;
+    text-decoration: none !important;
+}
+
+.sidebar-nav a:hover,
+.sidebar-nav a:focus-visible,
+.sidebar-link:hover,
+.sidebar-sublink:hover,
+.sidebar-link:focus-visible,
+.sidebar-sublink:focus-visible {
+    color: #fff !important;
+    text-decoration: none !important;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-nav a.active,
+.sidebar-link.active,
+.sidebar-sublink.active {
+    color: #fff !important;
+    text-decoration: none !important;
+    background-color: rgba(46, 125, 50, 0.35);
+    border-left-color: #66bb6a;
+    font-weight: 600;
+}
+
+.sidebar-sublink {
+    padding-left: 2.5rem;
+    font-size: 0.875rem;
+}
+
+/* Botón del dropdown */
+.sidebar-toggle {
+    color: #fff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    background: transparent;
+    border: 0;
+    border-left: 3px solid transparent;
+    text-align: left;
+}
+
+.sidebar-toggle:hover,
+.sidebar-toggle:focus-visible {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Submenús Bootstrap collapse: ocultos salvo expandido, apilados en columna */
+.sidebar-nav .collapse:not(.show) {
+    display: none !important;
+}
+
+.sidebar-nav .collapse.show {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.sidebar-nav .collapse.show .sidebar-submenu {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
 }
